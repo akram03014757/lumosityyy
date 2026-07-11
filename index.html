@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ذِهن — رحلة تدريب ذهني</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Markazi+Text:wght@500;600;700&family=Tajawal:wght@400;500;700&family=Cairo:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #F4F7F5;
+    --surface: #FFFFFF;
+    --ink: #232E2A;
+    --muted: #71807B;
+    --line: #E3EAE6;
+    --gold: #C9A24A;
+
+    --memory: #3E7268; --memory-soft: #E3EFEC;
+    --attention: #4C6F94; --attention-soft: #E4ECF4;
+    --flex: #7C639F; --flex-soft: #ECE5F3;
+    --solve: #B97A34; --solve-soft: #F5EADA;
+    --language: #B15C6C; --language-soft: #F6E4E7;
+
+    --radius: 20px;
+    --shadow: 0 10px 28px rgba(35,46,42,0.07), 0 2px 8px rgba(35,46,42,0.05);
+    --shadow-lift: 0 16px 36px rgba(35,46,42,0.12);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{ background: var(--bg); color: var(--ink); font-family:'Tajawal', sans-serif; min-height:100vh; line-height:1.65; }
+  h1,h2,h3{ font-family:'Markazi Text', serif; font-weight:700; margin:0; }
+  ::selection{ background: var(--memory-soft); }
+  :focus-visible{ outline: 2.5px solid var(--memory); outline-offset:3px; }
+
+  .ambient{position:fixed; inset:0; overflow:hidden; z-index:0; pointer-events:none;}
+  .blob{position:absolute; border-radius:50%; filter: blur(70px); opacity:0.32;}
+  .b1{width:460px;height:460px; background:var(--memory-soft); top:-140px; right:-120px;}
+  .b2{width:400px;height:400px; background:var(--flex-soft); bottom:-160px; left:-100px;}
+  .b3{width:320px;height:320px; background:var(--solve-soft); top:46%; left:40%;}
+  @media (prefers-reduced-motion: no-preference){
+    .blob{animation: drift 20s ease-in-out infinite alternate;}
+    .b2{animation-duration: 24s;} .b3{animation-duration: 28s;}
+  }
+  @keyframes drift{ from{transform:translate(0,0) scale(1);} to{transform:translate(22px,-18px) scale(1.07);} }
+
+  .wrap{position:relative; z-index:1; max-width:1200px; margin:0 auto; padding:34px 22px 70px;}
+
+  /* HERO */
+  .hero{ display:flex; align-items:center; justify-content:space-between; gap:22px; flex-wrap:wrap; padding-bottom:26px; margin-bottom:28px; border-bottom:1px solid var(--line); }
+  .hero-left{ display:flex; align-items:center; gap:20px; flex-wrap:wrap; }
+  .hero-text{display:flex; align-items:center; gap:14px;}
+  .hero-text .mark{ width:52px;height:52px;border-radius:15px; background: linear-gradient(135deg, var(--memory), var(--flex)); display:flex;align-items:center;justify-content:center; color:white; font-family:'Markazi Text',serif; font-weight:700; font-size:26px; box-shadow: var(--shadow); }
+  .hero-text h1{ font-size:32px; }
+  .hero-text p{ margin:2px 0 0; color:var(--muted); font-size:14px; }
+
+  .hero-profile{ display:flex; align-items:center; gap:9px; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:8px 12px; box-shadow:var(--shadow); }
+  .avatar-btn{ width:38px;height:38px;border-radius:50%; border:1px solid var(--line); background:var(--bg); font-size:18px; cursor:pointer; }
+  .name-input{ border:1px solid var(--line); border-radius:9px; padding:7px 11px; font-family:'Tajawal'; font-size:13.5px; background:var(--bg); width:130px; }
+  .sound-btn{ width:38px;height:38px;border-radius:50%; border:1px solid var(--line); background:var(--bg); font-size:16px; cursor:pointer; transition: all .15s ease; }
+  .sound-btn.muted{ opacity:0.45; }
+  .sound-btn:hover{ transform: translateY(-1px); }
+
+  .hero-rings{ display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  .ring-item{ display:flex; flex-direction:column; align-items:center; gap:5px; }
+  .ring-item .ring-label{ font-family:'Cairo',sans-serif; font-size:11px; color:var(--muted); font-weight:700; }
+  .ring-total{ text-align:center; padding-inline-start:8px; border-inline-start:1px solid var(--line); }
+  .ring-total .num{ font-family:'Markazi Text',serif; font-weight:700; font-size:32px; }
+  .ring-total .lbl{ font-family:'Cairo',sans-serif; font-size:11.5px; color:var(--muted); }
+
+  nav.tabs{ display:flex; gap:9px; flex-wrap:wrap; margin-bottom:28px; }
+  .tab{ border:1px solid var(--line); background: var(--surface); color:var(--muted); padding:10px 18px; border-radius:999px; font-family:'Cairo',sans-serif; font-weight:700; font-size:14px; cursor:pointer; transition: all .18s ease; display:flex; align-items:center; gap:8px; }
+  .tab .dot{width:8px;height:8px;border-radius:50%; background: var(--muted);}
+  .tab:hover{ transform: translateY(-2px); box-shadow: var(--shadow); }
+  .tab.active{ color:white; border-color:transparent; box-shadow: var(--shadow); }
+  .tab.active .dot{ background: rgba(255,255,255,0.85); }
+  .tab[data-cat="memory"].active{ background: var(--memory); }
+  .tab[data-cat="attention"].active{ background: var(--attention); }
+  .tab[data-cat="flex"].active{ background: var(--flex); }
+  .tab[data-cat="solve"].active{ background: var(--solve); }
+  .tab[data-cat="language"].active{ background: var(--language); }
+  .tab[data-cat="summary"].active{ background: var(--gold); }
+
+  section.panel{ background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 32px 34px; border: 1px solid var(--line); animation: fade .25s ease; }
+  @keyframes fade{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .panel-head{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; margin-bottom:24px; }
+  .panel-head h2{ font-size:26px; margin:0 0 4px; }
+  .panel-head p{ margin:0; color:var(--muted); font-size:14px; }
+  .badge{ font-family:'Cairo',sans-serif; font-weight:700; font-size:13px; padding:7px 16px; border-radius:999px; color:white; white-space:nowrap; }
+  #memory-panel .badge{ background:var(--memory); }
+  #attention-panel .badge{ background:var(--attention); }
+  #flex-panel .badge{ background:var(--flex); }
+  #solve-panel .badge{ background:var(--solve); }
+  #language-panel .badge{ background:var(--language); }
+
+  /* LEVEL MAP */
+  .level-path{ position:relative; display:flex; gap:20px; padding:26px 6px 10px; flex-wrap:wrap; overflow-x:auto; }
+  .level-path::before{ content:''; position:absolute; top:47px; right:26px; left:26px; height:2px; background: repeating-linear-gradient(to left, var(--line) 0 10px, transparent 10px 18px); z-index:0; }
+  .node-wrapper{ position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .level-node{ width:54px; height:54px; border-radius:50%; border:2px solid var(--line); background: var(--surface); color:var(--ink); font-family:'Cairo',sans-serif; font-weight:800; font-size:18px; display:flex; align-items:center; justify-content:center; cursor:pointer; transition: all .18s ease; box-shadow: var(--shadow); }
+  .level-node:hover:not(.locked){ transform: translateY(-3px); box-shadow: var(--shadow-lift); }
+  .level-node.locked{ background: var(--bg); color:#B7C2BD; cursor:not-allowed; box-shadow:none; font-size:17px; }
+  .level-node.expert-node{ font-size:21px; }
+  .node-stars{ font-size:11px; letter-spacing:1px; color: var(--gold); min-height:14px; font-family:'Cairo',sans-serif; font-weight:700; }
+
+  /* PLAY VIEW */
+  .play-top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; flex-wrap:wrap; gap:12px; }
+  .back-link{ font-family:'Cairo',sans-serif; font-weight:700; font-size:13px; color:var(--muted); background:transparent; border:1px solid var(--line); border-radius:10px; padding:8px 14px; cursor:pointer; transition: all .15s ease; }
+  .back-link:hover{ background: var(--bg); }
+  .level-tag{ font-family:'Cairo',sans-serif; font-weight:800; font-size:13.5px; padding:7px 15px; border-radius:10px; color:white; }
+
+  .stats-row{ display:flex; gap:16px; margin-bottom:22px; flex-wrap:wrap; }
+  .stat{ background:var(--bg); border:1px solid var(--line); border-radius:14px; padding:10px 18px; min-width:96px; text-align:center; display:flex; flex-direction:column; justify-content:center; }
+  .stat .num{ font-family:'Cairo',sans-serif; font-size:18px; font-weight:800; }
+  .stat .lbl{ font-size:11.5px; color:var(--muted); margin-top:2px; }
+
+  .game-area{ position:relative; display:flex; flex-direction:column; align-items:center; gap:20px; padding:16px 0 8px; min-height:260px; }
+  .msg{ font-family:'Cairo',sans-serif; font-weight:700; font-size:15px; min-height:22px; text-align:center; color:var(--muted); }
+
+  button.action{ font-family:'Cairo',sans-serif; font-weight:700; font-size:14px; border:none; border-radius:12px; padding:12px 26px; color:white; cursor:pointer; }
+
+  /* Memory */
+  .grid-memory{ display:grid; gap:8px; }
+  .tile{ width:56px; height:56px; border-radius:13px; background: var(--memory-soft); border:1px solid #d7e6e3; cursor:pointer; transition: background .15s ease, transform .1s ease; }
+  .tile:hover{ transform: translateY(-2px); }
+  .tile.lit{ background: var(--memory); }
+  .tile.correct{ background:#7BAE9F; }
+  .tile.wrong{ background:#D77A6E; }
+
+  /* Attention */
+  .timebar{ width:220px; height:6px; border-radius:6px; background: var(--bg); overflow:hidden; border:1px solid var(--line); }
+  .timebar-fill{ height:100%; width:100%; background: var(--attention); border-radius:6px; }
+  .stroop-word{ font-family:'Cairo',sans-serif; font-weight:800; font-size:48px; letter-spacing:1px; margin:2px 0 4px; }
+  .color-choices{ display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+  .color-btn{ width:58px; height:58px; border-radius:16px; border:1px solid var(--line); cursor:pointer; transition: transform .1s ease; }
+  .color-btn:hover{ transform: translateY(-2px); }
+
+  /* Flexibility */
+  .flex-rule{ font-family:'Cairo',sans-serif; font-weight:800; font-size:15.5px; background: var(--flex-soft); color: var(--flex); padding:9px 20px; border-radius:12px; }
+  .flex-card{ width:100px; height:100px; border-radius:16px; background: var(--bg); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:40px; }
+  .flex-card.small{ font-size:22px; }
+  .bins{ display:flex; gap:16px; flex-wrap:wrap; justify-content:center; }
+  .bin{ width:112px; height:70px; border-radius:14px; border:2px dashed #cfd9d5; display:flex; align-items:center; justify-content:center; font-family:'Cairo',sans-serif; font-weight:700; color:var(--muted); cursor:pointer; font-size:13px; text-align:center; padding:6px; }
+  .bin:hover{ background: var(--flex-soft); }
+
+  /* Problem solving */
+  .sequence{ display:flex; gap:11px; flex-wrap:wrap; justify-content:center; }
+  .seq-num{ min-width:50px; height:50px; padding:0 8px; border-radius:12px; background: var(--solve-soft); color: var(--solve); display:flex; align-items:center; justify-content:center; font-family:'Cairo',sans-serif; font-weight:800; font-size:18px; }
+  .seq-num.q{ background: var(--solve); color:white; }
+
+  /* Language */
+  .vocab-word{ font-family:'Cairo',sans-serif; font-weight:800; font-size:38px; color:var(--language); margin:4px 0; }
+  .vocab-hint{ font-size:13px; color:var(--muted); }
+
+  .options{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+  .opt-btn{ font-family:'Cairo',sans-serif; font-weight:700; font-size:15.5px; background: var(--surface); border:1.5px solid var(--line); border-radius:12px; padding:11px 20px; cursor:pointer; transition: all .15s ease; }
+  .opt-btn:hover{ border-color: var(--ink); }
+  .opt-btn.correct{ background:#7BAE9F; color:white; border-color:transparent; }
+  .opt-btn.wrong{ background:#D77A6E; color:white; border-color:transparent; }
+
+  /* Result overlay */
+  .result-overlay{ display:none; position:absolute; inset:0; z-index:5; background: rgba(244,247,245,0.95); backdrop-filter: blur(3px); border-radius:16px; align-items:center; justify-content:center; }
+  .result-card{ text-align:center; padding:26px 30px; }
+  .result-stars{ font-size:36px; letter-spacing:6px; margin-bottom:8px; color:var(--gold); }
+  .result-title{ font-family:'Markazi Text',serif; font-weight:700; font-size:25px; margin-bottom:6px; }
+  .result-score{ color:var(--ink); font-size:14.5px; margin-bottom:4px; font-weight:600; }
+  .result-compare{ color:var(--muted); font-size:13px; margin-bottom:18px; }
+  .result-actions{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  .result-actions button{ font-family:'Cairo',sans-serif; font-weight:700; font-size:13px; border-radius:10px; padding:10px 18px; cursor:pointer; border:1px solid var(--line); background:white; }
+  .result-actions .next-level-btn{ color:white; border:none; }
+
+  /* SUMMARY TAB */
+  #summary-panel .stat{ min-width:130px; }
+  .bar-row{ display:flex; align-items:center; gap:12px; margin-bottom:11px; }
+  .bar-label{ width:130px; font-family:'Cairo'; font-size:12.5px; font-weight:700; color:var(--muted); flex-shrink:0; }
+  .bar-track{ flex:1; height:12px; background:var(--bg); border-radius:8px; overflow:hidden; border:1px solid var(--line); }
+  .bar-fill{ height:100%; border-radius:8px; transition: width .4s ease; }
+  .bar-pct{ width:42px; text-align:left; font-family:'Cairo'; font-weight:700; font-size:12.5px; }
+  .badges-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(155px,1fr)); gap:12px; }
+  .badge-chip{ border:1px solid var(--line); border-radius:14px; padding:14px 10px; text-align:center; background:var(--bg); opacity:0.45; transition: all .2s ease; }
+  .badge-chip.earned{ opacity:1; background:var(--surface); box-shadow:var(--shadow); }
+  .badge-chip .icon{ font-size:26px; margin-bottom:6px; }
+  .badge-chip .title{ font-family:'Cairo'; font-weight:800; font-size:12.5px; margin-bottom:3px; }
+  .badge-chip .desc{ font-size:11px; color:var(--muted); }
+  .summary-sub{ font-size:18px; margin:24px 0 14px; }
+
+  footer{ text-align:center; color:var(--muted); font-size:13px; margin-top:36px; }
+
+  @media (max-width: 560px){
+    .panel{padding:22px 16px;}
+    .stroop-word{font-size:34px;}
+    .tile{width:46px;height:46px;}
+    .hero{flex-direction:column; align-items:flex-start;}
+  }
+</style>
+</head>
+<body>
+
+<div class="ambient"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+
+<div class="wrap">
+
+  <div class="hero">
+    <div class="hero-left">
+      <div class="hero-text">
+        <div class="mark">ذ</div>
+        <div><h1>ذِهن</h1><p>رحلة تدريب ذهني تتطور معك، مستوى بعد مستوى.</p></div>
+      </div>
+      <div class="hero-profile">
+        <button class="avatar-btn" id="avatar-btn" title="اضغط لتغيير الرمز">🧠</button>
+        <input type="text" id="name-input" class="name-input" placeholder="اسمك هنا" maxlength="18">
+        <button class="sound-btn" id="sound-btn" title="تشغيل/إيقاف الأصوات">🔊</button>
+      </div>
+    </div>
+    <div class="hero-rings" id="hero-rings"></div>
+  </div>
+
+  <nav class="tabs">
+    <button class="tab active" data-cat="memory"><span class="dot"></span> الذاكرة</button>
+    <button class="tab" data-cat="attention"><span class="dot"></span> الانتباه</button>
+    <button class="tab" data-cat="flex"><span class="dot"></span> المرونة الذهنية</button>
+    <button class="tab" data-cat="solve"><span class="dot"></span> حل المشكلات</button>
+    <button class="tab" data-cat="language"><span class="dot"></span> المفردات</button>
+    <button class="tab" data-cat="summary"><span class="dot"></span> ملخصي</button>
+  </nav>
+
+  <!-- MEMORY -->
+  <section class="panel" id="memory-panel">
+    <div class="panel-head">
+      <div><h2>مصفوفة الذاكرة</h2><p>عشر مستويات، ثم وضع خبير بلا نهاية.</p></div>
+      <span class="badge">الذاكرة</span>
+    </div>
+    <div id="memory-map-view"><div class="level-path" id="memory-map"></div></div>
+    <div id="memory-play-view" style="display:none;">
+      <div class="play-top">
+        <button class="back-link" onclick="backToMap('memory')">‹ العودة للمستويات</button>
+        <span class="level-tag" style="background:var(--memory);" id="memory-level-badge">المستوى 1</span>
+      </div>
+      <div class="stats-row">
+        <div class="stat"><div class="num" id="memory-counter">0 من 3</div><div class="lbl" id="memory-counter-lbl">المحاولة</div></div>
+        <div class="stat" id="memory-best-stat" style="display:none;"><div class="num" id="memory-best-num">0</div><div class="lbl">أفضل رقم قياسي</div></div>
+      </div>
+      <div class="game-area">
+        <div class="result-overlay" id="memory-result">
+          <div class="result-card">
+            <div class="result-stars">☆☆☆</div>
+            <div class="result-title">النتيجة</div>
+            <div class="result-score"></div>
+            <div class="result-compare"></div>
+            <div class="result-actions">
+              <button class="retry-btn">أعد المحاولة</button>
+              <button class="next-level-btn" style="background:var(--memory);">المستوى التالي</button>
+              <button class="map-btn">قائمة المستويات</button>
+            </div>
+          </div>
+        </div>
+        <div class="msg" id="memory-msg">راقب التسلسل...</div>
+        <div class="grid-memory" id="memory-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ATTENTION -->
+  <section class="panel" id="attention-panel" style="display:none;">
+    <div class="panel-head">
+      <div><h2>اختبار الانتباه (ستروب)</h2><p>عشر مستويات، ثم وضع خبير بلا نهاية.</p></div>
+      <span class="badge">الانتباه</span>
+    </div>
+    <div id="attention-map-view"><div class="level-path" id="attention-map"></div></div>
+    <div id="attention-play-view" style="display:none;">
+      <div class="play-top">
+        <button class="back-link" onclick="backToMap('attention')">‹ العودة للمستويات</button>
+        <span class="level-tag" style="background:var(--attention);" id="attention-level-badge">المستوى 1</span>
+      </div>
+      <div class="stats-row">
+        <div class="stat"><div class="num" id="attention-counter">0 من 8</div><div class="lbl" id="attention-counter-lbl">الجولة</div></div>
+        <div class="stat" id="attention-best-stat" style="display:none;"><div class="num" id="attention-best-num">0</div><div class="lbl">أفضل رقم قياسي</div></div>
+      </div>
+      <div class="game-area">
+        <div class="result-overlay" id="attention-result">
+          <div class="result-card">
+            <div class="result-stars">☆☆☆</div>
+            <div class="result-title">النتيجة</div>
+            <div class="result-score"></div>
+            <div class="result-compare"></div>
+            <div class="result-actions">
+              <button class="retry-btn">أعد المحاولة</button>
+              <button class="next-level-btn" style="background:var(--attention);">المستوى التالي</button>
+              <button class="map-btn">قائمة المستويات</button>
+            </div>
+          </div>
+        </div>
+        <div class="timebar"><div class="timebar-fill" id="attention-timebar-fill"></div></div>
+        <div class="stroop-word" id="attention-word">جاهز؟</div>
+        <div class="color-choices" id="attention-choices"></div>
+        <div class="msg" id="attention-msg"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FLEXIBILITY -->
+  <section class="panel" id="flex-panel" style="display:none;">
+    <div class="panel-head">
+      <div><h2>بدّل القاعدة</h2><p>عشر مستويات، ثم وضع خبير بلا نهاية.</p></div>
+      <span class="badge">المرونة الذهنية</span>
+    </div>
+    <div id="flex-map-view"><div class="level-path" id="flex-map"></div></div>
+    <div id="flex-play-view" style="display:none;">
+      <div class="play-top">
+        <button class="back-link" onclick="backToMap('flex')">‹ العودة للمستويات</button>
+        <span class="level-tag" style="background:var(--flex);" id="flex-level-badge">المستوى 1</span>
+      </div>
+      <div class="stats-row">
+        <div class="stat"><div class="num" id="flex-counter">0 من 12</div><div class="lbl" id="flex-counter-lbl">الجولة</div></div>
+        <div class="stat" id="flex-best-stat" style="display:none;"><div class="num" id="flex-best-num">0</div><div class="lbl">أفضل رقم قياسي</div></div>
+      </div>
+      <div class="game-area">
+        <div class="result-overlay" id="flex-result">
+          <div class="result-card">
+            <div class="result-stars">☆☆☆</div>
+            <div class="result-title">النتيجة</div>
+            <div class="result-score"></div>
+            <div class="result-compare"></div>
+            <div class="result-actions">
+              <button class="retry-btn">أعد المحاولة</button>
+              <button class="next-level-btn" style="background:var(--flex);">المستوى التالي</button>
+              <button class="map-btn">قائمة المستويات</button>
+            </div>
+          </div>
+        </div>
+        <div class="flex-rule" id="flex-rule">القاعدة</div>
+        <div class="flex-card" id="flex-card">🙂</div>
+        <div class="bins" id="flex-bins"></div>
+        <div class="msg" id="flex-msg"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEM SOLVING -->
+  <section class="panel" id="solve-panel" style="display:none;">
+    <div class="panel-head">
+      <div><h2>تسلسل الأرقام</h2><p>عشر مستويات، ثم وضع خبير بلا نهاية.</p></div>
+      <span class="badge">حل المشكلات</span>
+    </div>
+    <div id="solve-map-view"><div class="level-path" id="solve-map"></div></div>
+    <div id="solve-play-view" style="display:none;">
+      <div class="play-top">
+        <button class="back-link" onclick="backToMap('solve')">‹ العودة للمستويات</button>
+        <span class="level-tag" style="background:var(--solve);" id="solve-level-badge">المستوى 1</span>
+      </div>
+      <div class="stats-row">
+        <div class="stat"><div class="num" id="solve-counter">0 من 8</div><div class="lbl" id="solve-counter-lbl">الجولة</div></div>
+        <div class="stat" id="solve-best-stat" style="display:none;"><div class="num" id="solve-best-num">0</div><div class="lbl">أفضل رقم قياسي</div></div>
+      </div>
+      <div class="game-area">
+        <div class="result-overlay" id="solve-result">
+          <div class="result-card">
+            <div class="result-stars">☆☆☆</div>
+            <div class="result-title">النتيجة</div>
+            <div class="result-score"></div>
+            <div class="result-compare"></div>
+            <div class="result-actions">
+              <button class="retry-btn">أعد المحاولة</button>
+              <button class="next-level-btn" style="background:var(--solve);">المستوى التالي</button>
+              <button class="map-btn">قائمة المستويات</button>
+            </div>
+          </div>
+        </div>
+        <div class="sequence" id="solve-seq"></div>
+        <div class="options" id="solve-opts"></div>
+        <div class="msg" id="solve-msg"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LANGUAGE / VOCABULARY -->
+  <section class="panel" id="language-panel" style="display:none;">
+    <div class="panel-head">
+      <div><h2>المفردات</h2><p>اختر المرادف الصحيح للكلمة. عشر مستويات، ثم وضع خبير بلا نهاية.</p></div>
+      <span class="badge">المفردات</span>
+    </div>
+    <div id="language-map-view"><div class="level-path" id="language-map"></div></div>
+    <div id="language-play-view" style="display:none;">
+      <div class="play-top">
+        <button class="back-link" onclick="backToMap('language')">‹ العودة للمستويات</button>
+        <span class="level-tag" style="background:var(--language);" id="language-level-badge">المستوى 1</span>
+      </div>
+      <div class="stats-row">
+        <div class="stat"><div class="num" id="language-counter">0 من 8</div><div class="lbl" id="language-counter-lbl">الجولة</div></div>
+        <div class="stat" id="language-best-stat" style="display:none;"><div class="num" id="language-best-num">0</div><div class="lbl">أفضل رقم قياسي</div></div>
+      </div>
+      <div class="game-area">
+        <div class="result-overlay" id="language-result">
+          <div class="result-card">
+            <div class="result-stars">☆☆☆</div>
+            <div class="result-title">النتيجة</div>
+            <div class="result-score"></div>
+            <div class="result-compare"></div>
+            <div class="result-actions">
+              <button class="retry-btn">أعد المحاولة</button>
+              <button class="next-level-btn" style="background:var(--language);">المستوى التالي</button>
+              <button class="map-btn">قائمة المستويات</button>
+            </div>
+          </div>
+        </div>
+        <div class="vocab-hint">اختر المرادف الأقرب لمعنى الكلمة:</div>
+        <div class="vocab-word" id="language-word">كلمة</div>
+        <div class="options" id="language-opts"></div>
+        <div class="msg" id="language-msg"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUMMARY -->
+  <section class="panel" id="summary-panel" style="display:none;">
+    <div class="panel-head">
+      <div><h2 id="summary-greeting">أهلاً بك</h2><p>نظرة شاملة على تقدمك وإنجازاتك في كل الأقسام.</p></div>
+      <span class="badge" style="background:var(--gold);">ملخصي</span>
+    </div>
+    <div class="stats-row" id="summary-stats"></div>
+    <h3 class="summary-sub">الدقة حسب القسم</h3>
+    <div id="summary-bars"></div>
+    <h3 class="summary-sub">الإنجازات</h3>
+    <div class="badges-grid" id="badges-grid"></div>
+  </section>
+
+  <footer>ذِهن — تمارين قصيرة لتنشيط التفكير، لا تُغني عن الاستشارة الطبية أو النفسية المتخصصة. تقدّمك محفوظ تلقائيًا.</footer>
+</div>
+
+<script>
+/* ============ CONFIG ============ */
+const CATS = {
+  memory:    { label:'الذاكرة',         color:'#3E7268', soft:'#E3EFEC', total:10 },
+  attention: { label:'الانتباه',        color:'#4C6F94', soft:'#E4ECF4', total:10 },
+  flex:      { label:'المرونة الذهنية', color:'#7C639F', soft:'#ECE5F3', total:10 },
+  solve:     { label:'حل المشكلات',     color:'#B97A34', soft:'#F5EADA', total:10 },
+  language:  { label:'المفردات',        color:'#B15C6C', soft:'#F6E4E7', total:10 },
+};
+const STORAGE_KEY = 'dhihn-progress-v2';
+const AVATARS = ['🧠','🦉','🐢','🦋','🔥','⭐','🌿','🐝'];
+
+function defaultCatState(){ return { unlocked:1, stars:{}, history:{}, expertBest:0 }; }
+let progress = {
+  profile:{ name:'', avatar:'🧠', soundOn:true },
+  memory: defaultCatState(), attention: defaultCatState(), flex: defaultCatState(),
+  solve: defaultCatState(), language: defaultCatState(),
+};
+
+/* ============ PERSISTENCE ============ */
+/* Uses localStorage so progress is saved directly in the visitor's browser —
+   works on any standalone host (GitHub Pages, any web server, or opened locally). */
+async function loadProgress(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      if(parsed.profile) progress.profile = Object.assign(progress.profile, parsed.profile);
+      Object.keys(CATS).forEach(k=>{ if(parsed[k]) progress[k] = Object.assign(defaultCatState(), parsed[k]); });
+    }
+  }catch(e){ /* first visit, or storage blocked — defaults are fine */ }
+  document.getElementById('avatar-btn').textContent = progress.profile.avatar || '🧠';
+  document.getElementById('name-input').value = progress.profile.name || '';
+  updateSoundBtn();
+  renderAllMaps();
+  renderHero();
+}
+async function saveProgress(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); }
+  catch(e){ console.error('تعذر حفظ التقدم', e); }
+}
+
+/* ============ PROFILE ============ */
+document.getElementById('avatar-btn').addEventListener('click', ()=>{
+  const cur = AVATARS.indexOf(progress.profile.avatar);
+  const next = AVATARS[(cur+1)%AVATARS.length];
+  progress.profile.avatar = next;
+  document.getElementById('avatar-btn').textContent = next;
+  saveProgress();
+});
+document.getElementById('name-input').addEventListener('change', (e)=>{
+  progress.profile.name = e.target.value.trim();
+  saveProgress();
+});
+
+/* ============ SOUND ============ */
+let audioCtx = null;
+function getAudioCtx(){
+  if(!audioCtx){
+    try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ return null; }
+  }
+  if(audioCtx.state==='suspended') audioCtx.resume();
+  return audioCtx;
+}
+function playTone(freqs, duration, type){
+  if(!progress.profile.soundOn) return;
+  const ctx = getAudioCtx();
+  if(!ctx) return;
+  const now = ctx.currentTime;
+  freqs.forEach((freq, i)=>{
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.value = freq;
+    const start = now + i*duration;
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(0.14, start+0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start+duration);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(start); osc.stop(start+duration);
+  });
+}
+function playSuccessSound(){ playTone([523.25, 659.25, 783.99], 0.13, 'sine'); }
+function playErrorSound(){ playTone([220, 174.6], 0.16, 'triangle'); }
+function playLevelUpSound(){ playTone([523.25, 659.25, 783.99, 1046.5], 0.13, 'sine'); }
+
+function updateSoundBtn(){
+  const btn = document.getElementById('sound-btn');
+  btn.textContent = progress.profile.soundOn ? '🔊' : '🔇';
+  btn.classList.toggle('muted', !progress.profile.soundOn);
+}
+document.getElementById('sound-btn').addEventListener('click', ()=>{
+  progress.profile.soundOn = !progress.profile.soundOn;
+  updateSoundBtn();
+  saveProgress();
+  if(progress.profile.soundOn) playSuccessSound();
+});
+
+/* ============ TABS ============ */
+const tabs = document.querySelectorAll('.tab');
+const panelIds = { memory:'memory-panel', attention:'attention-panel', flex:'flex-panel', solve:'solve-panel', language:'language-panel', summary:'summary-panel' };
+tabs.forEach(t=>{
+  t.addEventListener('click', ()=>{
+    tabs.forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    Object.values(panelIds).forEach(id=> document.getElementById(id).style.display='none');
+    document.getElementById(panelIds[t.dataset.cat]).style.display='block';
+    if(t.dataset.cat==='summary') renderSummary();
+  });
+});
+
+/* ============ HERO RINGS ============ */
+function ringSVG(percent, color){
+  const r=24, c=2*Math.PI*r;
+  const offset = c - (percent/100)*c;
+  return `<svg width="56" height="56" viewBox="0 0 60 60">
+    <circle cx="30" cy="30" r="${r}" fill="none" stroke="#E3EAE6" stroke-width="6"/>
+    <circle cx="30" cy="30" r="${r}" fill="none" stroke="${color}" stroke-width="6"
+      stroke-dasharray="${c}" stroke-dashoffset="${offset}" stroke-linecap="round" transform="rotate(-90 30 30)"/>
+    <text x="30" y="35" text-anchor="middle" font-family="Cairo" font-weight="800" font-size="12" fill="${color}">${Math.round(percent)}%</text>
+  </svg>`;
+}
+function renderHero(){
+  const container = document.getElementById('hero-rings');
+  let totalStars=0, maxStars=0, html='';
+  Object.keys(CATS).forEach(key=>{
+    const cat = CATS[key];
+    const completed = Object.values(progress[key].stars).filter(s=>s>0).length;
+    const percent = (completed/cat.total)*100;
+    Object.values(progress[key].stars).forEach(s=> totalStars+=s);
+    maxStars += cat.total*3;
+    html += `<div class="ring-item">${ringSVG(percent, cat.color)}<span class="ring-label">${cat.label}</span></div>`;
+  });
+  html += `<div class="ring-total"><div class="num">${totalStars}</div><div class="lbl">من ${maxStars} نجمة</div></div>`;
+  container.innerHTML = html;
+}
+
+/* ============ LEVEL MAP RENDERING (generic, incl. expert node) ============ */
+function renderLevelMap(catKey){
+  const container = document.getElementById(catKey+'-map');
+  container.innerHTML='';
+  const cat = CATS[catKey];
+  const unlocked = progress[catKey].unlocked;
+  for(let lvl=1; lvl<=cat.total; lvl++){
+    const isLocked = lvl>unlocked;
+    const stars = progress[catKey].stars[lvl]||0;
+    const wrapper = document.createElement('div'); wrapper.className='node-wrapper';
+    const node = document.createElement('button');
+    node.className='level-node'+(isLocked?' locked':'');
+    node.innerHTML = isLocked ? '🔒' : lvl;
+    node.disabled = isLocked;
+    if(!isLocked && stars>0){ node.style.background=cat.color; node.style.color='white'; node.style.borderColor='transparent'; }
+    if(lvl===unlocked && !isLocked){ node.style.borderColor=cat.color; node.style.boxShadow=`0 0 0 4px ${cat.soft}, var(--shadow)`; }
+    node.addEventListener('click', ()=>{ if(!isLocked) startLevel(catKey, lvl); });
+    wrapper.appendChild(node);
+    const starsDiv = document.createElement('div'); starsDiv.className='node-stars';
+    starsDiv.textContent = isLocked? '' : ('⭐'.repeat(stars)+'☆'.repeat(3-stars));
+    wrapper.appendChild(starsDiv);
+    container.appendChild(wrapper);
+  }
+  const expertLocked = unlocked<=cat.total;
+  const ewrap=document.createElement('div'); ewrap.className='node-wrapper';
+  const enode=document.createElement('button');
+  enode.className='level-node expert-node'+(expertLocked?' locked':'');
+  enode.innerHTML = expertLocked?'🔒':'∞';
+  enode.disabled=expertLocked;
+  if(!expertLocked){ enode.style.background=`linear-gradient(135deg, ${cat.color}, var(--gold))`; enode.style.color='white'; enode.style.borderColor='transparent'; }
+  enode.addEventListener('click', ()=>{ if(!expertLocked) startExpert(catKey); });
+  ewrap.appendChild(enode);
+  const ebest=document.createElement('div'); ebest.className='node-stars';
+  ebest.textContent = expertLocked? '' : ('🏆 '+(progress[catKey].expertBest||0));
+  ewrap.appendChild(ebest);
+  container.appendChild(ewrap);
+}
+function renderAllMaps(){ Object.keys(CATS).forEach(renderLevelMap); }
+
+/* ============ SHARED LEVEL FLOW ============ */
+function starsForRatio(ratio){
+  if(ratio>=0.85) return 3;
+  if(ratio>=0.65) return 2;
+  if(ratio>=0.4) return 1;
+  return 0;
+}
+function compareText(prev, correct, total){
+  if(!prev) return 'أول محاولة لك في هذا المستوى';
+  const prevRatio = prev.total? prev.correct/prev.total : 0;
+  const newRatio = correct/total;
+  const diff = Math.round((newRatio-prevRatio)*100);
+  if(diff>0) return `📈 تحسّن ${diff}% عن محاولتك السابقة`;
+  if(diff<0) return `📉 أقل بـ ${Math.abs(diff)}% عن محاولتك السابقة`;
+  return 'نفس أداء محاولتك السابقة تمامًا';
+}
+function startLevel(catKey, level){
+  document.getElementById(catKey+'-map-view').style.display='none';
+  document.getElementById(catKey+'-play-view').style.display='block';
+  document.getElementById(catKey+'-level-badge').textContent = 'المستوى '+level;
+  document.getElementById(catKey+'-result').style.display='none';
+  document.getElementById(catKey+'-best-stat').style.display='none';
+  if(catKey==='memory') runMemoryLevel(level);
+  if(catKey==='attention') runAttentionLevel(level);
+  if(catKey==='flex') runFlexLevel(level);
+  if(catKey==='solve') runSolveLevel(level);
+  if(catKey==='language') runLanguageLevel(level);
+}
+function startExpert(catKey){
+  document.getElementById(catKey+'-map-view').style.display='none';
+  document.getElementById(catKey+'-play-view').style.display='block';
+  document.getElementById(catKey+'-level-badge').textContent = 'الوضع الخبير ∞';
+  document.getElementById(catKey+'-result').style.display='none';
+  document.getElementById(catKey+'-best-stat').style.display='flex';
+  document.getElementById(catKey+'-best-num').textContent = progress[catKey].expertBest||0;
+  document.getElementById(catKey+'-counter-lbl').textContent='الجولة الحالية';
+  if(catKey==='memory') runMemoryExpert();
+  if(catKey==='attention') runAttentionExpert();
+  if(catKey==='flex') runFlexExpert();
+  if(catKey==='solve') runSolveExpert();
+  if(catKey==='language') runLanguageExpert();
+}
+function backToMap(catKey){
+  document.getElementById(catKey+'-play-view').style.display='none';
+  document.getElementById(catKey+'-map-view').style.display='block';
+  renderLevelMap(catKey);
+  renderHero();
+}
+function completeLevel(catKey, level, correct, total){
+  const ratio = correct/total;
+  const stars = starsForRatio(ratio);
+  const passed = stars>=1;
+  const prevStars = progress[catKey].stars[level]||0;
+  if(stars>prevStars) progress[catKey].stars[level]=stars;
+  if(passed && level===progress[catKey].unlocked && level<CATS[catKey].total){ progress[catKey].unlocked = level+1; }
+  const prevHistory = progress[catKey].history[level];
+  progress[catKey].history[level] = {correct, total};
+  saveProgress();
+  if(passed) setTimeout(playLevelUpSound, 150);
+  showResult(catKey, level, stars, correct, total, passed, prevHistory);
+}
+function showResult(catKey, level, stars, correct, total, passed, prevHistory){
+  const overlay = document.getElementById(catKey+'-result');
+  overlay.style.display='flex';
+  overlay.querySelector('.result-stars').textContent = '⭐'.repeat(stars)+'☆'.repeat(3-stars);
+  overlay.querySelector('.result-title').textContent = passed? 'أحسنت! اجتزت المستوى' : 'لنجرّب مرة أخرى';
+  overlay.querySelector('.result-score').textContent = `${correct} من ${total} إجابة صحيحة`;
+  overlay.querySelector('.result-compare').textContent = compareText(prevHistory, correct, total);
+  const nextBtn = overlay.querySelector('.next-level-btn');
+  nextBtn.style.display = (passed && level<CATS[catKey].total) ? 'inline-block' : 'none';
+  nextBtn.onclick = ()=>{ startLevel(catKey, level+1); };
+  overlay.querySelector('.retry-btn').onclick = ()=>{ startLevel(catKey, level); };
+  overlay.querySelector('.map-btn').onclick = ()=>{ backToMap(catKey); };
+}
+function finishExpert(catKey, streak){
+  const prevBest = progress[catKey].expertBest||0;
+  const newRecord = streak>prevBest;
+  if(newRecord) progress[catKey].expertBest = streak;
+  saveProgress();
+  if(newRecord) setTimeout(playLevelUpSound, 150);
+  showExpertResult(catKey, streak, prevBest, newRecord);
+}
+function showExpertResult(catKey, streak, prevBest, newRecord){
+  const overlay = document.getElementById(catKey+'-result');
+  overlay.style.display='flex';
+  overlay.querySelector('.result-stars').textContent = '🏆';
+  overlay.querySelector('.result-title').textContent = newRecord? 'رقم قياسي جديد! 🎉' : 'انتهت الجولة';
+  overlay.querySelector('.result-score').textContent = `وصلت إلى الجولة ${streak}`;
+  overlay.querySelector('.result-compare').textContent = newRecord? `تجاوزت رقمك السابق (${prevBest})` : `أفضل رقم قياسي: ${Math.max(prevBest,streak)}`;
+  overlay.querySelector('.next-level-btn').style.display='none';
+  overlay.querySelector('.retry-btn').onclick = ()=>{ startExpert(catKey); };
+  overlay.querySelector('.map-btn').onclick = ()=>{ backToMap(catKey); };
+}
+
+/* ================= MEMORY ================= */
+function memParams(level){
+  const size = level<=3?3: level<=7?4:5;
+  const seqLen = Math.min(3+level, size*size-1);
+  return {size, seqLen, trials:3};
+}
+function buildMemGrid(gridEl, size, onClick){
+  gridEl.innerHTML='';
+  gridEl.style.gridTemplateColumns = `repeat(${size}, 56px)`;
+  for(let i=0;i<size*size;i++){
+    const t=document.createElement('div'); t.className='tile'; t.dataset.idx=i;
+    t.addEventListener('click', ()=>onClick(i,t));
+    gridEl.appendChild(t);
+  }
+}
+function runMemoryLevel(level){
+  const {size, seqLen, trials} = memParams(level);
+  const grid = document.getElementById('memory-grid');
+  const msg = document.getElementById('memory-msg');
+  document.getElementById('memory-counter-lbl').textContent='المحاولة';
+  let trialIdx=0, correctCount=0, sequence=[], userStep=0, busy=true;
+  function startTrial(){
+    document.getElementById('memory-counter').textContent = `${trialIdx} من ${trials}`;
+    buildMemGrid(grid, size, handleClick); busy=true;
+    const total=size*size; sequence=[];
+    const pool=[...Array(total).keys()];
+    for(let i=0;i<seqLen;i++){ const idx=Math.floor(Math.random()*pool.length); sequence.push(pool.splice(idx,1)[0]); }
+    userStep=0; msg.textContent='راقب التسلسل...';
+    let i=0; const tiles=grid.children;
+    const timer=setInterval(()=>{
+      if(i>0) tiles[sequence[i-1]].classList.remove('lit');
+      if(i<sequence.length){ tiles[sequence[i]].classList.add('lit'); i++; }
+      else{ clearInterval(timer); setTimeout(()=>{ Array.from(tiles).forEach(t=>t.classList.remove('lit')); msg.textContent='أعد الترتيب الآن'; busy=false; },400); }
+    },650);
+  }
+  function handleClick(i,tile){
+    if(busy) return;
+    const expected=sequence[userStep];
+    if(i===expected){
+      tile.classList.add('correct'); setTimeout(()=>tile.classList.remove('correct'),250);
+      userStep++;
+      if(userStep===sequence.length){
+        playSuccessSound();
+        correctCount++; busy=true; trialIdx++;
+        if(trialIdx<trials){ msg.textContent='ممتاز! التجربة التالية...'; setTimeout(startTrial,700); }
+        else { document.getElementById('memory-counter').textContent=`${trials} من ${trials}`; completeLevel('memory', level, correctCount, trials); }
+      }
+    } else {
+      tile.classList.add('wrong'); setTimeout(()=>tile.classList.remove('wrong'),250);
+      playErrorSound();
+      busy=true; trialIdx++;
+      if(trialIdx<trials){ msg.textContent='ليست هذه المرة، لنجرّب مجددًا'; setTimeout(startTrial,700); }
+      else { document.getElementById('memory-counter').textContent=`${trials} من ${trials}`; completeLevel('memory', level, correctCount, trials); }
+    }
+  }
+  startTrial();
+}
+function runMemoryExpert(){
+  const grid = document.getElementById('memory-grid');
+  const msg = document.getElementById('memory-msg');
+  let streak=0, sequence=[], userStep=0, busy=true;
+  function paramsForStreak(){
+    const size = streak<8?4: streak<16?5:6;
+    const seqLen = Math.min(5+streak, size*size-1);
+    return {size, seqLen};
+  }
+  function startRound(){
+    document.getElementById('memory-counter').textContent = streak;
+    const {size, seqLen} = paramsForStreak();
+    buildMemGrid(grid, size, handleClick); busy=true; sequence=[];
+    const total=size*size; const pool=[...Array(total).keys()];
+    for(let i=0;i<seqLen;i++){ const idx=Math.floor(Math.random()*pool.length); sequence.push(pool.splice(idx,1)[0]); }
+    userStep=0; msg.textContent='راقب التسلسل...';
+    let i=0; const tiles=grid.children;
+    const timer=setInterval(()=>{
+      if(i>0) tiles[sequence[i-1]].classList.remove('lit');
+      if(i<sequence.length){ tiles[sequence[i]].classList.add('lit'); i++; }
+      else{ clearInterval(timer); setTimeout(()=>{ Array.from(tiles).forEach(t=>t.classList.remove('lit')); msg.textContent='أعد الترتيب الآن'; busy=false; },400); }
+    },600);
+  }
+  function handleClick(i,tile){
+    if(busy) return;
+    const expected=sequence[userStep];
+    if(i===expected){
+      tile.classList.add('correct'); setTimeout(()=>tile.classList.remove('correct'),250);
+      userStep++;
+      if(userStep===sequence.length){ playSuccessSound(); streak++; busy=true; msg.textContent='ممتاز! التالي...'; setTimeout(startRound,700); }
+    } else {
+      tile.classList.add('wrong'); setTimeout(()=>tile.classList.remove('wrong'),250);
+      playErrorSound();
+      finishExpert('memory', streak);
+    }
+  }
+  startRound();
+}
+
+/* ================= ATTENTION ================= */
+const colorSetFull = [
+  {name:'أحمر', hex:'#D9534F'}, {name:'أزرق', hex:'#4E7CBF'}, {name:'أخضر', hex:'#4E9E6E'},
+  {name:'أصفر', hex:'#D9A93A'}, {name:'بنفسجي', hex:'#8E78B8'},
+];
+function attParams(level){
+  const rounds=8;
+  const timeLimit = Math.max(3200-level*200,1300);
+  const colorCount = level<=4?3: level<=8?4:5;
+  return {rounds, timeLimit, colorCount};
+}
+function runAttentionLevel(level){
+  const {rounds, timeLimit, colorCount} = attParams(level);
+  const palette = colorSetFull.slice(0,colorCount);
+  const wordEl=document.getElementById('attention-word');
+  const choicesEl=document.getElementById('attention-choices');
+  const msg=document.getElementById('attention-msg');
+  const barFill=document.getElementById('attention-timebar-fill');
+  document.getElementById('attention-counter-lbl').textContent='الجولة';
+  let round=0, correct=0, lock=false, timerHandle=null;
+  function nextRound(){
+    if(round>=rounds){ completeLevel('attention', level, correct, rounds); return; }
+    lock=false;
+    document.getElementById('attention-counter').textContent = `${round} من ${rounds}`;
+    const wordObj = palette[Math.floor(Math.random()*palette.length)];
+    let colorObj = palette[Math.floor(Math.random()*palette.length)]; let guard=0;
+    while(colorObj.name===wordObj.name && guard<10){ colorObj=palette[Math.floor(Math.random()*palette.length)]; guard++; }
+    wordEl.textContent = wordObj.name; wordEl.style.color = colorObj.hex;
+    choicesEl.innerHTML='';
+    const shuffled=[...palette].sort(()=>Math.random()-0.5);
+    shuffled.forEach(c=>{
+      const b=document.createElement('div'); b.className='color-btn'; b.style.background=c.hex;
+      b.addEventListener('click', ()=>handleChoice(c.hex===colorObj.hex));
+      choicesEl.appendChild(b);
+    });
+    msg.textContent=''; startTimer();
+  }
+  function startTimer(){
+    clearTimeout(timerHandle);
+    barFill.style.transition='none'; barFill.style.width='100%';
+    requestAnimationFrame(()=>{ barFill.style.transition=`width ${timeLimit}ms linear`; barFill.style.width='0%'; });
+    timerHandle=setTimeout(()=>{ if(!lock) handleChoice(false,true); }, timeLimit);
+  }
+  function handleChoice(isCorrect, timedOut){
+    if(lock) return; lock=true; clearTimeout(timerHandle);
+    round++;
+    if(isCorrect){ correct++; msg.textContent='صحيح!'; playSuccessSound(); } else { msg.textContent = timedOut? 'انتهى الوقت!' : 'ليس تمامًا'; playErrorSound(); }
+    setTimeout(nextRound, 500);
+  }
+  nextRound();
+}
+function runAttentionExpert(){
+  const wordEl=document.getElementById('attention-word');
+  const choicesEl=document.getElementById('attention-choices');
+  const msg=document.getElementById('attention-msg');
+  const barFill=document.getElementById('attention-timebar-fill');
+  let streak=0, lock=false, timerHandle=null;
+  function nextRound(){
+    lock=false;
+    document.getElementById('attention-counter').textContent = streak;
+    const timeLimit=Math.max(1600-streak*35,650);
+    const colorCount=Math.min(3+Math.floor(streak/4),5);
+    const palette=colorSetFull.slice(0,colorCount);
+    const wordObj=palette[Math.floor(Math.random()*palette.length)];
+    let colorObj=palette[Math.floor(Math.random()*palette.length)]; let guard=0;
+    while(colorObj.name===wordObj.name && guard<10){ colorObj=palette[Math.floor(Math.random()*palette.length)]; guard++; }
+    wordEl.textContent=wordObj.name; wordEl.style.color=colorObj.hex;
+    choicesEl.innerHTML='';
+    const shuffled=[...palette].sort(()=>Math.random()-0.5);
+    shuffled.forEach(c=>{
+      const b=document.createElement('div'); b.className='color-btn'; b.style.background=c.hex;
+      b.addEventListener('click', ()=>handleChoice(c.hex===colorObj.hex));
+      choicesEl.appendChild(b);
+    });
+    msg.textContent='';
+    clearTimeout(timerHandle);
+    barFill.style.transition='none'; barFill.style.width='100%';
+    requestAnimationFrame(()=>{ barFill.style.transition=`width ${timeLimit}ms linear`; barFill.style.width='0%'; });
+    timerHandle=setTimeout(()=>{ if(!lock) handleChoice(false); }, timeLimit);
+  }
+  function handleChoice(isCorrect){
+    if(lock) return; lock=true; clearTimeout(timerHandle);
+    if(isCorrect){ streak++; msg.textContent='صحيح!'; playSuccessSound(); setTimeout(nextRound,450); }
+    else { playErrorSound(); finishExpert('attention', streak); }
+  }
+  nextRound();
+}
+
+/* ================= FLEXIBILITY ================= */
+const emojiMap = {'blue-circle':'🔵','blue-square':'🟦','red-circle':'🔴','red-square':'🟥','green-circle':'🟢','green-square':'🟩'};
+const flexLabels = {blue:'أزرق',red:'أحمر',green:'أخضر',circle:'دائرة',square:'مربع',big:'كبير',small:'صغير'};
+function flexParams(level){
+  const rounds=12;
+  const switchEvery = level<=3?4: level<=7?3:2;
+  const dims = level>=7? ['color','shape','size'] : ['color','shape'];
+  return {rounds, switchEvery, dims};
+}
+function buildFlexCard(dims){
+  const color = ['blue','red','green'][Math.floor(Math.random()*3)];
+  const shape = ['circle','square'][Math.floor(Math.random()*2)];
+  const size = dims.includes('size') ? (['big','small'][Math.floor(Math.random()*2)]) : 'big';
+  return {color, shape, size, emoji: emojiMap[color+'-'+shape]};
+}
+function runFlexLevel(level){
+  const {rounds, switchEvery, dims} = flexParams(level);
+  const ruleEl=document.getElementById('flex-rule');
+  const cardEl=document.getElementById('flex-card');
+  const binsEl=document.getElementById('flex-bins');
+  const msg=document.getElementById('flex-msg');
+  document.getElementById('flex-counter-lbl').textContent='الجولة';
+  let round=0, correct=0, lock=false, dimIdx=0, currentDim=dims[0], current=null;
+  function setRuleLabel(){
+    const map={color:'📌 صنّف حسب اللون', shape:'📌 صنّف حسب الشكل', size:'📌 صنّف حسب الحجم'};
+    ruleEl.textContent = map[currentDim];
+  }
+  function buildBins(){
+    binsEl.innerHTML='';
+    let options = currentDim==='color'?['blue','red','green']: currentDim==='shape'?['circle','square']:['big','small'];
+    options.forEach(opt=>{
+      const bin=document.createElement('div'); bin.className='bin'; bin.textContent=flexLabels[opt];
+      bin.addEventListener('click', ()=>handleChoice(opt));
+      binsEl.appendChild(bin);
+    });
+  }
+  function nextRound(){
+    if(round>=rounds){ completeLevel('flex', level, correct, rounds); return; }
+    lock=false;
+    if(round>0 && round%switchEvery===0){ dimIdx=(dimIdx+1)%dims.length; currentDim=dims[dimIdx]; setRuleLabel(); }
+    document.getElementById('flex-counter').textContent = `${round} من ${rounds}`;
+    current = buildFlexCard(dims);
+    cardEl.textContent = current.emoji;
+    cardEl.className = 'flex-card'+(current.size==='small'?' small':'');
+    buildBins(); msg.textContent='';
+  }
+  function handleChoice(opt){
+    if(lock) return; lock=true; round++;
+    const correctVal = currentDim==='color'?current.color:currentDim==='shape'?current.shape:current.size;
+    if(opt===correctVal){ correct++; msg.textContent='أحسنت!'; playSuccessSound(); } else { msg.textContent='انتبه للقاعدة الحالية'; playErrorSound(); }
+    setTimeout(nextRound,450);
+  }
+  currentDim=dims[0]; setRuleLabel(); nextRound();
+}
+function runFlexExpert(){
+  const ruleEl=document.getElementById('flex-rule');
+  const cardEl=document.getElementById('flex-card');
+  const binsEl=document.getElementById('flex-bins');
+  const msg=document.getElementById('flex-msg');
+  let streak=0, lock=false, currentDim='color', current=null, roundsSinceSwitch=0;
+  function switchEveryFor(s){ return Math.max(3-Math.floor(s/5),1); }
+  function setRuleLabel(){
+    const map={color:'📌 صنّف حسب اللون', shape:'📌 صنّف حسب الشكل', size:'📌 صنّف حسب الحجم'};
+    ruleEl.textContent = map[currentDim];
+  }
+  function buildBins(){
+    binsEl.innerHTML='';
+    let options = currentDim==='color'?['blue','red','green']: currentDim==='shape'?['circle','square']:['big','small'];
+    options.forEach(opt=>{
+      const bin=document.createElement('div'); bin.className='bin'; bin.textContent=flexLabels[opt];
+      bin.addEventListener('click', ()=>handleChoice(opt));
+      binsEl.appendChild(bin);
+    });
+  }
+  function nextRound(){
+    lock=false;
+    document.getElementById('flex-counter').textContent = streak;
+    const dims = streak>=6? ['color','shape','size']:['color','shape'];
+    if(!dims.includes(currentDim)) currentDim=dims[0];
+    if(roundsSinceSwitch>=switchEveryFor(streak)){
+      const idx=dims.indexOf(currentDim);
+      currentDim = dims[(idx+1)%dims.length];
+      roundsSinceSwitch=0; setRuleLabel();
+    }
+    current=buildFlexCard(dims);
+    cardEl.textContent=current.emoji;
+    cardEl.className='flex-card'+(current.size==='small'?' small':'');
+    buildBins(); msg.textContent='';
+  }
+  function handleChoice(opt){
+    if(lock) return; lock=true; roundsSinceSwitch++;
+    const correctVal=currentDim==='color'?current.color:currentDim==='shape'?current.shape:current.size;
+    if(opt===correctVal){ streak++; msg.textContent='أحسنت!'; playSuccessSound(); setTimeout(nextRound,400); }
+    else { playErrorSound(); finishExpert('flex', streak); }
+  }
+  setRuleLabel(); nextRound();
+}
+
+/* ================= PROBLEM SOLVING ================= */
+function genPuzzle(types){
+  const type = types[Math.floor(Math.random()*types.length)];
+  let seq=[], answer, start=Math.floor(Math.random()*5)+1;
+  if(type==='add'){
+    const step=Math.floor(Math.random()*5)+2;
+    seq=[start, start+step, start+2*step, start+3*step]; answer=start+4*step;
+  } else if(type==='mul'){
+    const factor=2; let v=Math.floor(Math.random()*3)+2;
+    seq=[v, v*factor, v*factor*factor, v*factor*factor*factor]; answer=v*Math.pow(factor,4);
+  } else if(type==='fib'){
+    let a=Math.floor(Math.random()*4)+1, b=Math.floor(Math.random()*4)+2;
+    seq=[a,b,a+b,a+2*b]; answer=2*a+3*b;
+  } else {
+    const step1=Math.floor(Math.random()*4)+2, step2=Math.floor(Math.random()*3)+1;
+    seq=[start, start+step1, start+step1-step2, start+2*step1-step2];
+    answer=start+2*step1-2*step2;
+  }
+  const opts=new Set([answer]);
+  while(opts.size<4){ const delta=Math.floor(Math.random()*7)-3; if(delta!==0) opts.add(answer+delta); }
+  return { seq, answer, opts: Array.from(opts).sort(()=>Math.random()-0.5) };
+}
+function solveParams(level){
+  const rounds=8;
+  const types = level<=3?['add']: level<=6?['add','mul']: level<=8?['add','mul','fib']:['add','mul','fib','alt'];
+  return {rounds, types};
+}
+function runSolveLevel(level){
+  const {rounds, types} = solveParams(level);
+  const seqEl=document.getElementById('solve-seq');
+  const optsEl=document.getElementById('solve-opts');
+  const msg=document.getElementById('solve-msg');
+  document.getElementById('solve-counter-lbl').textContent='الجولة';
+  let round=0, correct=0, lock=false;
+  function nextRound(){
+    if(round>=rounds){ completeLevel('solve', level, correct, rounds); return; }
+    lock=false;
+    document.getElementById('solve-counter').textContent = `${round} من ${rounds}`;
+    const puzzle=genPuzzle(types);
+    seqEl.innerHTML='';
+    puzzle.seq.forEach(n=>{ const el=document.createElement('div'); el.className='seq-num'; el.textContent=n; seqEl.appendChild(el); });
+    const q=document.createElement('div'); q.className='seq-num q'; q.textContent='؟'; seqEl.appendChild(q);
+    optsEl.innerHTML='';
+    puzzle.opts.forEach(opt=>{
+      const b=document.createElement('div'); b.className='opt-btn'; b.textContent=opt;
+      b.addEventListener('click', ()=>handleChoice(opt,puzzle.answer,b));
+      optsEl.appendChild(b);
+    });
+    msg.textContent='';
+  }
+  function handleChoice(chosen, answer, btn){
+    if(lock) return; lock=true; round++;
+    if(chosen===answer){ correct++; btn.classList.add('correct'); msg.textContent='صحيح!'; playSuccessSound(); }
+    else { btn.classList.add('wrong'); msg.textContent=`الإجابة الصحيحة: ${answer}`; playErrorSound(); }
+    setTimeout(nextRound,700);
+  }
+  nextRound();
+}
+function runSolveExpert(){
+  const seqEl=document.getElementById('solve-seq');
+  const optsEl=document.getElementById('solve-opts');
+  const msg=document.getElementById('solve-msg');
+  let streak=0, lock=false;
+  function nextRound(){
+    lock=false;
+    document.getElementById('solve-counter').textContent = streak;
+    const types = streak<4?['add','mul']:['add','mul','fib','alt'];
+    const puzzle=genPuzzle(types);
+    seqEl.innerHTML='';
+    puzzle.seq.forEach(n=>{ const el=document.createElement('div'); el.className='seq-num'; el.textContent=n; seqEl.appendChild(el); });
+    const q=document.createElement('div'); q.className='seq-num q'; q.textContent='؟'; seqEl.appendChild(q);
+    optsEl.innerHTML='';
+    puzzle.opts.forEach(opt=>{
+      const b=document.createElement('div'); b.className='opt-btn'; b.textContent=opt;
+      b.addEventListener('click', ()=>handleChoice(opt,puzzle.answer,b));
+      optsEl.appendChild(b);
+    });
+    msg.textContent='';
+  }
+  function handleChoice(chosen,answer,btn){
+    if(lock) return; lock=true;
+    if(chosen===answer){ btn.classList.add('correct'); streak++; msg.textContent='صحيح!'; playSuccessSound(); setTimeout(nextRound,500); }
+    else { btn.classList.add('wrong'); msg.textContent=`الإجابة الصحيحة: ${answer}`; playErrorSound(); setTimeout(()=>finishExpert('solve', streak), 700); }
+  }
+  nextRound();
+}
+
+/* ================= LANGUAGE / VOCABULARY ================= */
+const wordBank = {
+  easy: [
+    {word:'سعيد', syn:'فرحان'}, {word:'كبير', syn:'ضخم'}, {word:'صغير', syn:'ضئيل'},
+    {word:'جميل', syn:'حسن'}, {word:'سريع', syn:'عاجل'}, {word:'قوي', syn:'شديد'},
+    {word:'ذكي', syn:'فطن'}, {word:'شجاع', syn:'جريء'}, {word:'هادئ', syn:'ساكن'}, {word:'غاضب', syn:'ثائر'},
+  ],
+  medium: [
+    {word:'بخيل', syn:'شحيح'}, {word:'كريم', syn:'سخي'}, {word:'عظيم', syn:'جليل'},
+    {word:'واسع', syn:'رحب'}, {word:'قديم', syn:'عتيق'}, {word:'بعيد', syn:'نائي'},
+    {word:'قريب', syn:'مجاور'}, {word:'غني', syn:'ثري'}, {word:'فقير', syn:'معدم'}, {word:'حزين', syn:'كئيب'},
+  ],
+  hard: [
+    {word:'وضيع', syn:'حقير'}, {word:'نبيل', syn:'شهم'}, {word:'غامض', syn:'مبهم'},
+    {word:'واضح', syn:'جليّ'}, {word:'هائل', syn:'جسيم'}, {word:'ضئيل', syn:'طفيف'},
+    {word:'نادر', syn:'قليل'}, {word:'دائم', syn:'مستمر'}, {word:'مؤقت', syn:'عابر'}, {word:'حاد', syn:'قاطع'},
+  ],
+};
+function genVocabQuestion(tiers){
+  const pool = tiers.flatMap(t=>wordBank[t]);
+  const entry = pool[Math.floor(Math.random()*pool.length)];
+  const allSyn = Object.values(wordBank).flat().map(e=>e.syn).filter(s=>s!==entry.syn);
+  const distractors=[]; const used=new Set([entry.syn]);
+  while(distractors.length<3 && allSyn.length){
+    const idx=Math.floor(Math.random()*allSyn.length);
+    const cand=allSyn.splice(idx,1)[0];
+    if(!used.has(cand)){ distractors.push(cand); used.add(cand); }
+  }
+  const options=[entry.syn, ...distractors].sort(()=>Math.random()-0.5);
+  return {word:entry.word, answer:entry.syn, options};
+}
+function languageParams(level){
+  const rounds=8;
+  const tiers = level<=3?['easy']: level<=6?['easy','medium']: level<=9?['medium']:['medium','hard'];
+  return {rounds, tiers};
+}
+function runLanguageLevel(level){
+  const {rounds, tiers} = languageParams(level);
+  const wordEl=document.getElementById('language-word');
+  const optsEl=document.getElementById('language-opts');
+  const msg=document.getElementById('language-msg');
+  document.getElementById('language-counter-lbl').textContent='الجولة';
+  let round=0, correct=0, lock=false;
+  function nextRound(){
+    if(round>=rounds){ completeLevel('language', level, correct, rounds); return; }
+    lock=false;
+    document.getElementById('language-counter').textContent = `${round} من ${rounds}`;
+    const q=genVocabQuestion(tiers);
+    wordEl.textContent=q.word;
+    optsEl.innerHTML='';
+    q.options.forEach(opt=>{
+      const b=document.createElement('div'); b.className='opt-btn'; b.textContent=opt;
+      b.addEventListener('click', ()=>handleChoice(opt,q.answer,b));
+      optsEl.appendChild(b);
+    });
+    msg.textContent='';
+  }
+  function handleChoice(opt,answer,btn){
+    if(lock) return; lock=true; round++;
+    if(opt===answer){ correct++; btn.classList.add('correct'); msg.textContent='صحيح!'; playSuccessSound(); }
+    else { btn.classList.add('wrong'); msg.textContent=`الإجابة الصحيحة: ${answer}`; playErrorSound(); }
+    setTimeout(nextRound,700);
+  }
+  nextRound();
+}
+function runLanguageExpert(){
+  const wordEl=document.getElementById('language-word');
+  const optsEl=document.getElementById('language-opts');
+  const msg=document.getElementById('language-msg');
+  let streak=0, lock=false;
+  function nextRound(){
+    lock=false;
+    document.getElementById('language-counter').textContent = streak;
+    const q=genVocabQuestion(['medium','hard']);
+    wordEl.textContent=q.word;
+    optsEl.innerHTML='';
+    q.options.forEach(opt=>{
+      const b=document.createElement('div'); b.className='opt-btn'; b.textContent=opt;
+      b.addEventListener('click', ()=>handleChoice(opt,q.answer,b));
+      optsEl.appendChild(b);
+    });
+    msg.textContent='';
+  }
+  function handleChoice(opt,answer,btn){
+    if(lock) return; lock=true;
+    if(opt===answer){ btn.classList.add('correct'); streak++; msg.textContent='صحيح!'; playSuccessSound(); setTimeout(nextRound,500); }
+    else { btn.classList.add('wrong'); msg.textContent=`الإجابة الصحيحة: ${answer}`; playErrorSound(); setTimeout(()=>finishExpert('language', streak), 700); }
+  }
+  nextRound();
+}
+
+/* ================= SUMMARY TAB ================= */
+function renderSummary(){
+  document.getElementById('summary-greeting').textContent = progress.profile.name
+    ? `أهلاً، ${progress.profile.name} ${progress.profile.avatar}`
+    : `أهلاً بك ${progress.profile.avatar}`;
+
+  let totalStars=0, maxStars=0, levelsCompleted=0, totalLevels=0, bestExpertOverall=0, expertUnlockedCount=0;
+  Object.keys(CATS).forEach(k=>{
+    const catStars = Object.values(progress[k].stars).reduce((a,b)=>a+b,0);
+    totalStars+=catStars; maxStars+=CATS[k].total*3;
+    levelsCompleted += Object.values(progress[k].stars).filter(s=>s>0).length;
+    totalLevels += CATS[k].total;
+    if((progress[k].expertBest||0)>bestExpertOverall) bestExpertOverall=progress[k].expertBest||0;
+    if(progress[k].unlocked>CATS[k].total) expertUnlockedCount++;
+  });
+
+  document.getElementById('summary-stats').innerHTML = `
+    <div class="stat"><div class="num">${totalStars}/${maxStars}</div><div class="lbl">إجمالي النجوم</div></div>
+    <div class="stat"><div class="num">${levelsCompleted}/${totalLevels}</div><div class="lbl">مستويات مكتملة</div></div>
+    <div class="stat"><div class="num">${expertUnlockedCount}/${Object.keys(CATS).length}</div><div class="lbl">أوضاع خبير مفتوحة</div></div>
+    <div class="stat"><div class="num">${bestExpertOverall}</div><div class="lbl">أفضل جولة خبير</div></div>
+  `;
+
+  const barsContainer = document.getElementById('summary-bars');
+  barsContainer.innerHTML='';
+  Object.keys(CATS).forEach(k=>{
+    const hist = progress[k].history;
+    const ratios = Object.values(hist).map(h=> h.total? h.correct/h.total:0);
+    const avg = ratios.length? Math.round((ratios.reduce((a,b)=>a+b,0)/ratios.length)*100) : 0;
+    const row=document.createElement('div'); row.className='bar-row';
+    row.innerHTML = `<div class="bar-label">${CATS[k].label}</div><div class="bar-track"><div class="bar-fill" style="width:${avg}%;background:${CATS[k].color};"></div></div><div class="bar-pct">${avg}%</div>`;
+    barsContainer.appendChild(row);
+  });
+
+  renderBadges(totalStars, maxStars);
+}
+function renderBadges(totalStars, maxStars){
+  const grid = document.getElementById('badges-grid');
+  const icons = {memory:'🧩', attention:'👁️', flex:'🔄', solve:'🧮', language:'📚'};
+  const badges=[];
+  Object.keys(CATS).forEach(k=>{
+    const catStars = Object.values(progress[k].stars).reduce((a,b)=>a+b,0);
+    badges.push({ icon: icons[k], title:`أتقنت ${CATS[k].label}`, desc:'اجمع 3 نجوم في كل مستوى', earned: catStars>=CATS[k].total*3 });
+  });
+  badges.push({icon:'🌱', title:'أول خطوة', desc:'أكمل أول مستوى لك', earned: totalStars>=1});
+  badges.push({icon:'🔥', title:'نصف الطريق', desc:`اجمع ${Math.round(maxStars/2)} نجمة`, earned: totalStars>=Math.round(maxStars/2)});
+  badges.push({icon:'♾️', title:'دخول الوضع الخبير', desc:'أنهِ 10 مستويات في أي قسم', earned: Object.keys(CATS).some(k=>progress[k].unlocked>CATS[k].total)});
+  badges.push({icon:'🏆', title:'خبير شامل', desc:'افتح الوضع الخبير في كل الأقسام', earned: Object.keys(CATS).every(k=>progress[k].unlocked>CATS[k].total)});
+  badges.push({icon:'👑', title:'أستاذ ذهن', desc:'اجمع كل النجوم الممكنة', earned: totalStars>=maxStars});
+  grid.innerHTML='';
+  badges.forEach(b=>{
+    const chip=document.createElement('div');
+    chip.className='badge-chip'+(b.earned?' earned':'');
+    chip.innerHTML = `<div class="icon">${b.icon}</div><div class="title">${b.title}</div><div class="desc">${b.desc}</div>`;
+    grid.appendChild(chip);
+  });
+}
+
+/* ============ INIT ============ */
+loadProgress();
+</script>
+</body>
+</html>
